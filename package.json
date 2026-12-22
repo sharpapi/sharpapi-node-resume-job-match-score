@@ -1,10 +1,11 @@
 {
   "name": "@sharpapi/sharpapi-node-resume-job-match-score",
-  "version": "1.1.0",
+  "version": "1.0.1",
   "description": "SharpAPI.com Node.js SDK for matching resumes to job descriptions",
   "main": "src/index.js",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "release": "release-it"
   },
   "keywords": [
     "sharpapi",
@@ -26,10 +27,11 @@
   "author": "Dawid Makowski <contact@sharpapi.com>",
   "license": "MIT",
   "dependencies": {
-    "@sharpapi/sharpapi-node-core": "^1.0.0"
+    "@sharpapi/sharpapi-node-core": "^1.4.1"
   },
   "devDependencies": {
-    "jest": "^29.7.0"
+    "jest": "^29.7.0",
+    "release-it": "^21.3.0"
   },
   "publishConfig": {
     "access": "public"
@@ -37,5 +39,8 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/sharpapi/sharpapi-node-resume-job-match-score.git"
-  }
+  },
+  "files": [
+    "src"
+  ]
 }

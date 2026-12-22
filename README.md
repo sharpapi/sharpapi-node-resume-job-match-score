@@ -5,11 +5,11 @@
 ## 🎯 Calculate resume-to-job match scores — powered by SharpAPI AI.
 
 [![npm version](https://img.shields.io/npm/v/@sharpapi/sharpapi-node-resume-job-match-score.svg)](https://www.npmjs.com/package/@sharpapi/sharpapi-node-resume-job-match-score)
-[![License](https://img.shields.io/npm/l/@sharpapi/sharpapi-node-resume-job-match-score.svg)](https://github.com/sharpapi/sharpapi-node-client/blob/master/LICENSE.md)
+[![License](https://img.shields.io/npm/l/@sharpapi/sharpapi-node-resume-job-match-score.svg)](LICENSE)
 
 **SharpAPI Resume Job Match Score** analyzes how well a resume matches a job description, providing a compatibility score. Helps recruiters quickly identify the best candidates.
 
-Supported resume files - **11 file formats**: **DOC, DOCX, TXT, RTF, PDF, JPG, JPEG, JPE, PNG, TIFF, TIF**
+Supported resume files - **11 file formats**: **DOC, DOCX, TXT, RTF, PDF, JPG, JPEG, JPE, PNG, TIFF, TIF** (max 100 MB)
 
 And yes - it handles those **flattened PDFs** where the entire resume is just images instead of text.
 
@@ -24,8 +24,9 @@ And yes - it handles those **flattened PDFs** where the entire resume is just im
 5. [Examples](#examples)
 6. [Use Cases](#use-cases)
 7. [API Endpoint](#api-endpoint)
-8. [Related Packages](#related-packages)
-9. [License](#license)
+8. [Error Handling](#error-handling)
+9. [Related Packages](#related-packages)
+10. [License](#license)
 
 ---
 
@@ -95,9 +96,18 @@ calculateMatchScore();
 
 This service accepts file uploads. Please refer to the [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsaF) for detailed parameter specifications.
 
+#### `resumeJobMatchScore(resumeFilePath, jobDescription, language?, context?)`
+
+- `resumeFilePath` (string, required): Path to the resume file
+- `jobDescription` (string, required): Job description text
+- `language` (string, optional): Output language (default English)
+- `context` (string, optional): Scoring directives, max 5000 chars (see [Context directives](#context-directives))
+
+**Returns:** Promise<string> - Status URL for polling results
+
 ### Response Format
 
-The API returns structured data extracted from the uploaded file. See the product page for example responses.
+The API returns `match_scores` (`overall_match` plus per-metric scores) and `explanations`. See the product page for example responses.
 
 ---
 
@@ -110,12 +120,16 @@ const { SharpApiResumeJobMatchScoreService } = require('@sharpapi/sharpapi-node-
 
 const service = new SharpApiResumeJobMatchScoreService(process.env.SHARP_API_KEY);
 
-// Customize polling behavior if needed
-service.setApiJobStatusPollingInterval(10);  // Poll every 10 seconds
-service.setApiJobStatusPollingWait(180);     // Wait up to 3 minutes
+// Customize polling if needed
+service.apiJobStatusPollingWait = 180; // Wait up to 3 minutes (seconds)
 
-// Use the service
-// ... (implementation depends on specific service)
+async function main() {
+  const statusUrl = await service.resumeJobMatchScore('./resume.pdf', 'Senior PHP Developer...');
+  const job = await service.fetchResults(statusUrl);
+  console.log('Overall match:', job.getResultObject().match_scores.overall_match);
+}
+
+main().catch(console.error);
 ```
 
 For more examples, visit the [Product Page](https://sharpapi.com/en/catalog/ai/hr-tech/resume-cv-job-match-score).
@@ -168,6 +182,12 @@ For detailed API specifications, refer to:
 
 ---
 
+## Error Handling
+
+API errors throw `SharpApiError` (from `@sharpapi/sharpapi-node-core`) with `statusCode` and `message`; a 402 (quota too low) also has `estimatedWords` and `remainingWords`. `fetchResults()` resolves for failed jobs too, so check `job.getStatus()`; it throws a 408 when polling times out.
+
+---
+
 ## Related Packages
 
 - [@sharpapi/sharpapi-node-parse-resume](https://www.npmjs.com/package/@sharpapi/sharpapi-node-parse-resume)
@@ -178,14 +198,14 @@ For detailed API specifications, refer to:
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE.md](LICENSE.md) file for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ---
 
 ## Support
 
 - **Documentation**: [SharpAPI.com Documentation](https://sharpapi.com/documentation)
-- **Issues**: [GitHub Issues](https://github.com/sharpapi/sharpapi-node-client/issues)
+- **Issues**: [GitHub Issues](https://github.com/sharpapi/sharpapi-node-resume-job-match-score/issues)
 - **Email**: contact@sharpapi.com
 
 ---

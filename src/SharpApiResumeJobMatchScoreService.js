@@ -1,4 +1,5 @@
 const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
+const { name, version } = require('../package.json');
 
 /**
  * Service for matching resumes to job descriptions using SharpAPI.com
@@ -10,7 +11,7 @@ class SharpApiResumeJobMatchScoreService extends SharpApiCoreService {
    * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
    */
   constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
-    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-resume-job-match-score/1.1.0');
+    super(apiKey, apiBaseUrl, `${name}/${version}`);
   }
 
   /**
